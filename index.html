@@ -36,7 +36,22 @@ const APP = 'https://script.google.com/macros/s/AKfycbwvbZjgHoxcNz-xos043XW2EAT6
 const frame = document.getElementById('app'), help = document.getElementById('help');
 let ok = false, timer = 0;
 document.getElementById('open').href = APP;
-addEventListener('message', (e) => { if (e.data === 'nb-ready') { ok = true; clearTimeout(timer); help.classList.remove('on'); } });
+const fromApp = (e) => /(^|\.)googleusercontent\.com$|^script\.google\.com$/.test(new URL(e.origin).hostname);
+/* ปุ่ม back ของมือถือ: ถ้าอยู่หน้าย่อย ให้แอปทำเหมือนแตะ "กลับ" ถ้าอยู่หน้าแรกให้ออกจากแอปตามปกติ */
+let armed = false, skip = false;
+function toApp(w) { for (let i = 0; i < w.length; i++) { try { w[i].postMessage('nb-back', '*'); toApp(w[i]); } catch (x) {} } }
+addEventListener('message', (e) => {
+  if (!fromApp(e) || typeof e.data !== 'string') return;
+  if (e.data === 'nb-ready') { ok = true; clearTimeout(timer); help.classList.remove('on'); }
+  else if (e.data === 'nb-view:sub' && !armed) { history.pushState({ nb: 1 }, ''); armed = true; }
+  else if (e.data === 'nb-view:home' && armed) { armed = false; skip = true; history.back(); }
+});
+addEventListener('popstate', () => {
+  if (skip) { skip = false; return; }
+  if (!armed) return;
+  armed = false;
+  if (ok && frame.contentWindow) toApp(frame.contentWindow);
+});
 function load() {
   ok = false; help.classList.remove('on'); frame.src = APP + (APP.includes('?') ? '&' : '?') + 'shell=1&t=' + Date.now();
   clearTimeout(timer); timer = setTimeout(() => { if (!ok) help.classList.add('on'); }, 25000);
