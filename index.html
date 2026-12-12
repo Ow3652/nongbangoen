@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#325072">
+<title>น้องบังเอิญ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#325072;overflow:hidden;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#325072}
+  #help{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center;color:#fff;background:#325072}
+  #help.on{display:flex}
+  #help img{width:120px;border-radius:26px}
+  #help h1{margin:0;font-size:22px}
+  #help p{margin:0;font-size:16px;line-height:1.6;max-width:420px;opacity:.92}
+  #help a,#help button{display:block;width:100%;max-width:340px;min-height:52px;border:0;border-radius:14px;font-family:inherit;font-weight:700;font-size:17px;text-decoration:none;line-height:52px;cursor:pointer}
+  #help a{background:#8FE0EE;color:#18273B}
+  #help button{background:transparent;color:#fff;border:2px solid #fff}
+</style>
+</head>
+<body>
+<iframe id="app" title="น้องบังเอิญ" allow="clipboard-write; web-share"></iframe>
+<div id="help" role="alert">
+  <img src="icon-192.png" alt="">
+  <h1>ยังเปิดน้องบังเอิญไม่ได้</h1>
+  <p>ส่วนใหญ่เป็นเพราะ Chrome ยังไม่ได้ล็อกอินบัญชี Google ของเจ้าของแอป หรือยังไม่มีเน็ต<br>แตะปุ่มด้านล่างเพื่อเปิดใน Chrome แล้วล็อกอิน จากนั้นกลับมาแตะ "ลองอีกครั้ง"</p>
+  <a id="open" target="_blank" rel="noopener">เปิดใน Chrome เพื่อล็อกอิน</a>
+  <button id="again" type="button">ลองอีกครั้ง</button>
+</div>
+<script>
+/* ลิงก์ของแอปจาก Apps Script: Deploy › Manage deployments › Web app URL (ลงท้าย /exec) */
+const APP = 'https://script.google.com/macros/s/วางรหัสของแอปตรงนี้/exec';
+const frame = document.getElementById('app'), help = document.getElementById('help');
+let ok = false, timer = 0;
+document.getElementById('open').href = APP;
+addEventListener('message', (e) => { if (e.data === 'nb-ready') { ok = true; clearTimeout(timer); help.classList.remove('on'); } });
+function load() {
+  ok = false; help.classList.remove('on'); frame.src = APP + (APP.includes('?') ? '&' : '?') + 'shell=1&t=' + Date.now();
+  clearTimeout(timer); timer = setTimeout(() => { if (!ok) help.classList.add('on'); }, 25000);
+}
+document.getElementById('again').onclick = load;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+load();
+</script>
+</body>
+</html>
